@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BUNKER — O‘zbekcha O‘yin</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card-bg: #181c24;
+    --card-border: #2a3140;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --danger: #ef4444;
+    --success: #10b981;
+    --info: #3b82f6;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 48px;
+    touch-action: manipulation;
+  }
+  .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0 18px;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 18px;
+  }
+  .logo {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--accent);
+    color: #111;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); background: var(--accent-hover); }
+  .btn-secondary { background: var(--card-bg); color: var(--text); border: 1px solid var(--card-border); }
+  .btn-secondary:active { background: #222733; }
+  .btn-sm { padding: 8px 12px; font-size: 0.84rem; border-radius: 8px; }
+  .btn-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+  .btn-disabled { background: #1f2430; color: #6b7280; border: 1px solid #2a3140; cursor: not-allowed; opacity: 0.7; }
+
+  .panel { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .panel h2 { font-size: 1.1rem; margin-bottom: 10px; color: var(--accent); }
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input, select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: #11141a;
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .scenario-box { background: linear-gradient(145deg, #1b202b, #141820); border: 1px solid #333c4e; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .badge { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  .badge-info { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+  .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+  .scenario-title { font-size: 1.15rem; font-weight: 800; margin: 8px 0 6px; color: #fff; }
+  .scenario-desc { font-size: 0.9rem; line-height: 1.45; color: #d1d5db; margin-bottom: 12px; }
+  .bunker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--card-border); font-size: 0.85rem; }
+  .bunker-item span { color: var(--muted); display: block; font-size: 0.75rem; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar .btn { flex: 1; }
+
+  .card-list { display: flex; flex-direction: column; gap: 12px; }
+  .char-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; position: relative; }
+  .char-card.revealed { border-color: var(--success); background: linear-gradient(145deg, #162420, #181c24); }
+  .char-card.hidden-mode .card-value { filter: blur(8px); -webkit-filter: blur(8px); user-select: none; -webkit-user-select: none; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .card-cat { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px; }
+  .card-status { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .status-hidden { background: #232936; color: #9ca3af; }
+  .status-open { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .card-value { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.35; margin-bottom: 10px; }
+  .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .special-card { background: linear-gradient(145deg, #271e12, #181c24); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 14px; padding: 15px; margin-top: 16px; }
+  .special-card.used { opacity: 0.65; border-color: var(--card-border); background: var(--card-bg); }
+
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(8, 10, 14, 0.96);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .show-box { background: #181c24; border: 2px solid var(--accent); border-radius: 20px; padding: 28px 22px; width: 100%; max-width: 440px; }
+  .show-player { font-size: 0.9rem; color: var(--accent); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
+  .show-cat { font-size: 1.1rem; color: var(--muted); font-weight: 700; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+  .show-val { font-size: 1.65rem; font-weight: 900; color: #fff; line-height: 1.3; margin-bottom: 24px; }
+
+  .rules-box { background: #181c24; border: 1px solid var(--card-border); border-radius: 18px; padding: 20px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: left; }
+  .rules-box h3 { color: var(--accent); margin: 14px 0 6px; font-size: 1rem; }
+  .rules-box p, .rules-box li { font-size: 0.9rem; color: #d1d5db; line-height: 1.45; margin-bottom: 6px; }
+  .rules-box ul { padding-left: 18px; }
+  .reroll-banner { background: rgba(245, 158, 11, 0.16); border: 1px solid var(--accent); color: #fde68a; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 12px; display: none; }
+  .reroll-banner.active { display: block; }
+  .modified-tag { font-size: 0.72rem; background: rgba(245, 158, 11, 0.2); color: #fcd34d; padding: 2px 6px; border-radius: 5px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">☢️ BUNKER <span style="font-size:0.75rem;background:#232936;color:#9ca3af;padding:3px 7px;border-radius:6px;">UZ</span></div>
+    <button type="button" class="btn btn-secondary btn-sm" id="openRulesBtn">📖 Qoidalar</button>
+  </header>
+
+  <div id="setupView">
+    <div class="panel">
+      <h2>O‘yinga kirish (iPhone &amp; Android)</h2>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;line-height:1.4;">
+        Davradagi hamma bir xil <b>Xona kodini</b> kiritsin va har kim o‘ziga alohida <b>O‘yinchi raqamini</b> tanlasin. Kartalar faqat o‘z telefoningizda ko‘rinadi.
+      </p>
+      <div class="form-group">
+        <label for="roomCodeInput">Xona kodi (hamma uchun bir xil)</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="roomCodeInput" value="4580" maxlength="10" placeholder="Masalan: 4580">
+          <button type="button" class="btn btn-secondary" id="randomRoomBtn">🎲</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="playerSeatInput">Sizning o‘yinchi raqamingiz (har kimda har xil)</label>
+        <select id="playerSeatInput">
+          <option value="1">1-o‘yinchi</option>
+          <option value="2">2-o‘yinchi</option>
+          <option value="3">3-o‘yinchi</option>
+          <option value="4">4-o‘yinchi</option>
+          <option value="5">5-o‘yinchi</option>
+          <option value="6">6-o‘yinchi</option>
+          <option value="7">7-o‘yinchi</option>
+          <option value="8">8-o‘yinchi</option>
+          <option value="9">9-o‘yinchi</option>
+          <option value="10">10-o‘yinchi</option>
+          <option value="11">11-o‘yinchi</option>
+          <option value="12">12-o‘yinchi</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="playerNameInput">Ismingiz (ixtiyoriy)</label>
+        <input type="text" id="playerNameInput" placeholder="Masalan: Azizbek">
+      </div>
+      <button type="button" class="btn" style="width:100%;" id="startGameBtn">🚪 Kartalarni ochish</button>
+    </div>
+  </div>
+
+  <div id="gameView" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <span class="badge badge-warn" id="displayRoom">Xona: 4580</span>
+        <span class="badge badge-info" id="displayPlayer">1-o‘yinchi</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="backLobbyBtn">← Chiqish</button>
+    </div>
+
+    <div class="scenario-box">
+      <span class="badge badge-danger">⚠️ Global falokat</span>
+      <div class="scenario-title" id="catTitle"></div>
+      <div class="scenario-desc" id="catDesc"></div>
+      <div class="bunker-grid">
+        <div class="bunker-item"><span>🏠 Bunker maydoni</span><b id="bunkerSize"></b></div>
+        <div class="bunker-item"><span>⏳ Qolish muddati</span><b id="bunkerTime"></b></div>
+        <div class="bunker-item"><span>🥫 Oziq-ovqat va suv</span><b id="bunkerFood"></b></div>
+        <div class="bunker-item"><span>🛠️ Jihozlar</span><b id="bunkerGear"></b></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="btn btn-secondary btn-sm" id="privacyBtn">🙈 Yopiq kartalarni xiralashtirish</button>
+    </div>
+
+    <div class="reroll-banner" id="rerollBanner">
+      ⚡ <b>Maxsus karta faol!</b> Ruxsat etilgan kartalardan <b>1 tasini</b> almashtirishingiz mumkin.
+    </div>
+
+    <div class="card-list" id="cardsContainer"></div>
+
+    <div class="special-card" id="specialCardBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span class="badge badge-warn">⚡ Maxsus harakat kartasi</span>
+        <span id="specialStatus" style="font-size:0.75rem;color:#fcd34d;font-weight:700;">Ishlatilmagan</span>
+      </div>
+      <div id="specialText" style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.4;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-sm" id="useSpecialBtn">⚡ Ishlatish</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="showSpecialBtn">📺 Ko‘rsatish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="showModal">
+  <div class="show-box" id="showBoxInner">
+    <div class="show-player" id="showPlayerLabel">1-O‘YINCHI KARTASI</div>
+    <div class="show-cat" id="showCatLabel">KASB</div>
+    <div class="show-val" id="showValLabel">Jarroh</div>
+    <button type="button" class="btn" style="width:100%;" id="closeShowBtn">✅ Yopish</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rulesModal">
+  <div class="rules-box" id="rulesBoxInner">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="color:var(--accent);font-size:1.2rem;">📖 BUNKER — Qoidalar</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="closeRulesTopBtn">✕</button>
+    </div>
+    <p><b>Maqsad:</b> Global falokatdan keyin bunkerga kirish uchun o‘z personajingiz foydali ekanini isbotlang. Bunkerda odatda o‘yinchilar sonining yarmicha joy bo‘ladi.</p>
+    <h3>1. Kirish</h3>
+    <ul>
+      <li>Hamma bitta <b>Xona kodini</b> kiritsin va alohida <b>O‘yinchi raqamini</b> tanlasin.</li>
+      <li>Kartalaringizni boshqalarga ko‘rsatmang — faqat navbat kelganda oching.</li>
+    </ul>
+    <h3>2. Raundlar</h3>
+    <ul>
+      <li><b>1-raund:</b> Hamma <b>Kasb</b> kartasini ochadi va o‘zini tanishtiradi.</li>
+      <li><b>Keyingi raundlar:</b> Har raundda 1 tadan yopiq karta ochiladi va <b>«📺 Ko‘rsatish»</b> orqali ko‘rsatiladi.</li>
+      <li><b>Ovoz berish:</b> Raund oxirida muhokama qilinib, 1 kishi chiqarib yuboriladi.</li>
+    </ul>
+    <h3>3. Karta almashtirish qulfi</h3>
+    <ul>
+      <li>Oddiy holatda kartalar <b>🔒 Qulflangan</b> turadi.</li>
+      <li>Faqat <b>Maxsus harakat kartasi</b> ruxsat berganda 1 ta karta almashtiriladi.</li>
+    </ul>
+    <button type="button" class="btn" style="width:100%;margin-top:12px;" id="closeRulesBottomBtn">Tushunarli</button>
+  </div>
+</div>
+
+<script>
+const CATASTROPHES = [
+  {
+    title: "Yadroviy qish va radiatsiya bulutlari",
+    desc: "Atmosferani qalin kul qopladi, quyosh nuri 90% to‘silgan, tashqarida -45°C va yuqori radiatsiya.",
+    size: "140 m² yerosti majmuasi",
+    time: "2 yil",
+    food: "Konservalar va toza suv zaxirasi (2 yilga yetadi)",
+    gear: "Dozimetrlar, himoya kostyumlari, tibbiy quti, generator"
+  },
+  {
+    title: "Noma’lum «Spora-X» pandemiyasi",
+    desc: "Havodan yuqadigan zamburug‘ asab tizimini zararlaydi. Tashqarida faqat maxsus filtrlar bilan nafas olish mumkin.",
+    size: "110 m² germetik bunker",
+    time: "1.5 yil",
+    food: "Gidroponika urug‘lari va quruq oziq-ovqat",
+    gear: "Mikroskop, laboratoriya to‘plami, havo filtrlari"
+  },
+  {
+    title: "Quyosh super-chaqnashi (EMP halokati)",
+    desc: "Elektr tarmoqlari va elektronika ishdan chiqdi. Ozon qatlami yupqalashgan, kunduzi tashqarida xavfli.",
+    size: "160 m² eski harbiy boshpana",
+    time: "1 yil",
+    food: "Don mahsulotlari, tuzlangan go‘sht va quduq",
+    gear: "Mexanik asboblar, qog‘oz kitoblar, dizel generator"
+  },
+  {
+    title: "Global suv toshqini",
+    desc: "Okean sathi 65 metrga ko‘tarildi, quruqlikning katta qismi suv ostida, kislotali yomg‘irlar yog‘moqda.",
+    size: "125 m² tog‘ ichidagi bunker",
+    time: "2 yil",
+    food: "Suv filtrlari va quritilgan ratsionlar",
+    gear: "Qayiq, baliq ovlash anjomlari, quyosh panellari, ratsiya"
+  }
+];
+
+const PROFESSIONS = [
+  "Harbiy jarroh (15 yil tajriba)", "Agronom va botanik", "Elektr muhandisi",
+  "Psixolog va psixoterapevt", "Oshpaz", "Quruvchi-muhandis",
+  "Kimyogar va farmatsevt", "Ovchi va o‘rmonchi", "Mexanik-chilangar",
+  "Veterinar shifokor", "Dasturchi va kiberxavfsizlik", "O‘t o‘chiruvchi-qutqaruvchi",
+  "Geolog va suv qidiruvchi", "Tarix va adabiyot o‘qituvchisi", "Tikuvchi va usta"
+];
+
+const BIOLOGY = [
+  "Erkak, 24 yosh (baquvvat)", "Ayol, 27 yosh (chidamli)",
+  "Erkak, 42 yosh (vazmin)", "Ayol, 35 yosh (sog‘lom, bepusht)",
+  "Erkak, 61 yosh (tajribali)", "Ayol, 21 yosh (tez o‘rganuvchan)",
+  "Erkak, 33 yosh (o‘rta holat)", "Ayol, 48 yosh (qat’iyatli)",
+  "Erkak, 29 yosh (sportchi)", "Ayol, 31 yosh (homilador, 2-oy)"
+];
+
+const HEALTH = [
+  "Mutlaqo sog‘lom", "Astma (ingalyator kerak)", "Uzoqni ko‘rmaydi (-4.5)",
+  "Qandli diabet (1-tur)", "Yurak yetishmovchiligi",
+  "Allergiya (chang va mog‘or)", "O‘ng oyog‘i oqsoq",
+  "Kuchli immunitet", "Surunkali migren", "Gipertoniya"
+];
+
+const PHOBIAS = [
+  "Klaustrofobiya (tor joylardan qo‘rqish)", "Niktofobiya (qorong‘ulikdan qo‘rqish)",
+  "Gemofobiya (qondan qo‘rqish)", "Araknofobiya (hasharotlardan qo‘rqish)",
+  "Akvafobiya (suvdan qo‘rqish)", "Fobiyasi yo‘q",
+  "Monofobiya (yolg‘izlikdan qo‘rqish)", "Pirofobiya (olovdan qo‘rqish)",
+  "Mizofobiya (ifloslikdan qo‘rqish)", "Antropofobiya (ko‘p odamdan qo‘rqish)"
+];
+
+const HOBBIES = [
+  "Shaxmat va mantiqiy o‘yinlar", "Dorivor o‘tlar yig‘ish",
+  "Duradgorlik", "Non yopish va pazandachilik",
+  "Elektronika tuzatish", "Yoga va nafas mashqlari",
+  "Ovchilik va kamon otish", "Tikuvchilik",
+  "Kitob o‘qish", "Kulturizm"
+];
+
+const LUGGAGE = [
+  "Katta tibbiy aptechka", "20 litr toza ichimlik suvi",
+  "Asbob-uskunalar chamadoni", "Ov miltig‘i va 30 o‘q",
+  "Sabzavot va don urug‘lari", "Quyosh batareyali fonar",
+  "10 kg guruch va tuz", "Gitara",
+  "Kimyoviy himoya kostyumi", "Hech narsa (faqat kiyimi)"
+];
+
+const SKILLS = [
+  "Qulf va seyflarni ocha oladi", "Generator va motorlarni tuzata oladi",
+  "Birinchi tibbiy yordam ko‘rsata oladi", "Suvni filtrlashni biladi",
+  "Nizolarni tinchlantira oladi", "Qorong‘uda ham aniq mo‘ljal oladi",
+  "Kam ovqat bilan uzoq chiday oladi", "Yolg‘onni tez sezadi",
+  "O‘simliklardan dori tayyorlay oladi", "Resurslarni aniq taqsimlay oladi"
+];
+
+const SPECIAL_CARDS = [
+  { text: "O‘zingning istalgan 1 ta ochilmagan kartangni yangisiga almashtir.", allowReroll: "ANY" },
+  { text: "O‘zingning Fobiya kartangni yangisiga almashtir.", allowReroll: "phobia" },
+  { text: "O‘zingning Salomatlik kartangni yangisiga almashtir.", allowReroll: "health" },
+  { text: "O‘zingning Bagaj kartangni yangisiga almashtir.", allowReroll: "luggage" },
+  { text: "O‘zingning Kasb kartangni yangisiga almashtir.", allowReroll: "profession" },
+  { text: "Bu raundda senga qarshi berilgan 1 ta ovoz bekor qilinadi.", allowReroll: null },
+  { text: "Istalgan 1 o‘yinchi hoziroq Fobiya kartasini ochishi shart.", allowReroll: null },
+  { text: "Istalgan 1 o‘yinchi hoziroq Salomatlik kartasini ochishi shart.", allowReroll: null },
+  { text: "Keyingi ovoz berishda sening ovozing 2 ta ovozga teng.", allowReroll: null }
+];
+
+function hashString(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pick(rng, arr) {
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+let gameState = null;
+let privacyBlur = false;
+
+function randomRoom() {
+  document.getElementById("roomCodeInput").value = String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function startGame() {
+  const room = (document.getElementById("roomCodeInput").value || "4580").trim().toUpperCase();
+  const seat = parseInt(document.getElementById("playerSeatInput").value, 10) || 1;
+  const name = document.getElementById("playerNameInput").value.trim();
+
+  const roomRng = mulberry32(hashString("ROOM_" + room));
+  const scenario = pick(roomRng, CATASTROPHES);
+
+  const playerRng = mulberry32(hashString("ROOM_" + room + "_SEAT_" + seat));
+  const special = pick(playerRng, SPECIAL_CARDS);
+
+  gameState = {
+    room: room,
+    seat: seat,
+    name: name,
+    scenario: scenario,
+    cards: [
+      { key: "profession", label: "💼 Kasb", value: pick(playerRng, PROFESSIONS), revealed: false, modified: false, pool: PROFESSIONS },
+      { key: "biology", label: "🧬 Biologiya", value: pick(playerRng, BIOLOGY), revealed: false, modified: false, pool: BIOLOGY },
+      { key: "health", label: "❤️ Salomatlik", value: pick(playerRng, HEALTH), revealed: false, modified: false, pool: HEALTH },
+      { key: "phobia", label: "😨 Fobiya", value: pick(playerRng, PHOBIAS), revealed: false, modified: false, pool: PHOBIAS },
+      { key: "hobby", label: "🎨 Xobbi", value: pick(playerRng, HOBBIES), revealed: false, modified: false, pool: HOBBIES },
+      { key: "luggage", label: "🎒 Bagaj", value: pick(playerRng, LUGGAGE), revealed: false, modified: false, pool: LUGGAGE },
+      { key: "skill", label: "⭐ Maxsus mahorat", value: pick(playerRng, SKILLS), revealed: false, modified: false, pool: SKILLS }
+    ],
+    special: {
+      text: special.text,
+      allowReroll: special.allowReroll,
+      used: false
+    },
+    activeRerollTarget: null
+  };
+
+  document.getElementById("setupView").style.display = "none";
+  document.getElementById("gameView").style.display = "block";
+  renderGame();
+}
+
+function backToLobby() {
+  document.getElementById("gameView").style.display = "none";
+  document.getElementById("setupView").style.display = "block";
+}
+
+function togglePrivacy() {
+  privacyBlur = !privacyBlur;
+  document.getElementById("privacyBtn").textContent = privacyBlur
+    ? "👁️ Yopiq kartalarni ko‘rsatish"
+    : "🙈 Yopiq kartalarni xiralashtirish";
+  renderCards();
+}
+
+function renderGame() {
+  const s = gameState;
+  if (!s) return;
+
+  document.getElementById("displayRoom").textContent = "Xona: " + s.room;
+  document.getElementById("displayPlayer").textContent = s.seat + "-o‘yinchi" + (s.name ? " (" + s.name + ")" : "");
+
+  document.getElementById("catTitle").textContent = s.scenario.title;
+  document.getElementById("catDesc").textContent = s.scenario.desc;
+  document.getElementById("bunkerSize").textContent = s.scenario.size;
+  document.getElementById("bunkerTime").textContent = s.scenario.time;
+  document.getElementById("bunkerFood").textContent = s.scenario.food;
+  document.getElementById("bunkerGear").textContent = s.scenario.gear;
+
+  document.getElementById("specialText").textContent = s.special.text;
+  const spBox = document.getElementById("specialCardBox");
+  const spBtn = document.getElementById("useSpecialBtn");
+  const spStatus = document.getElementById("specialStatus");
+
+  if (s.special.used) {
+    spBox.classList.add("used");
+    spBtn.disabled = true;
+    spBtn.className = "btn btn-disabled btn-sm";
+    spBtn.textContent = "✓ Ishlatilgan";
+    spStatus.textContent = "Ishlatilgan";
+    spStatus.style.color = "#9ca3af";
+  } else {
+    spBox.classList.remove("used");
+    spBtn.disabled = false;
+    spBtn.className = "btn btn-sm";
+    spBtn.textContent = "⚡ Ishlatish";
+    spStatus.textContent = "Ishlatilmagan";
+    spStatus.style.color = "#fcd34d";
+  }
+
+  const banner = document.getElementById("rerollBanner");
+  if (s.activeRerollTarget) {
+    banner.classList.add("active");
+  } else {
+    banner.classList.remove("active");
+  }
+
+  renderCards();
+}
+
+function renderCards() {
+  const container = document.getElementById("cardsContainer");
+  container.innerHTML = "";
+  const s = gameState;
+  if (!s) return;
+
+  s.cards.forEach((card, idx) => {
+    const canReroll = Boolean(
+      s.activeRerollTarget &&
+      !card.revealed &&
+      (s.activeRerollTarget === "ANY" || s.activeRerollTarget === card.key)
+    );
+
+    const div = document.createElement("div");
+    div.className = "char-card" + (card.revealed ? " revealed" : "") + (!card.revealed && privacyBlur ? " hidden-mode" : "");
+
+    const topDiv = document.createElement("div");
+    topDiv.className = "card-top";
+
+    const catDiv = document.createElement("div");
+    catDiv.className = "card-cat";
+    catDiv.textContent = card.label;
+    if (card.modified) {
+      const modSpan = document.createElement("span");
+      modSpan.className = "modified-tag";
+      modSpan.textContent = "↻ Almashtirilgan";
+      catDiv.appendChild(modSpan);
+    }
+
+    const statusSpan = document.createElement("span");
+    statusSpan.className = "card-status " + (card.revealed ? "status-open" : "status-hidden");
+    statusSpan.textContent = card.revealed ? "Oshkor qilingan" : "Yopiq";
+
+    topDiv.appendChild(catDiv);
+    topDiv.appendChild(statusSpan);
+
+    const valDiv = document.createElement("div");
+    valDiv.className = "card-value";
+    valDiv.textContent = card.value;
+
+    const actionsDiv = document.createElement("div");
+    actionsDiv.className = "card-actions";
+
+    const revealBtn = document.createElement("button");
+    revealBtn.type = "button";
+    revealBtn.className = "btn btn-sm " + (card.revealed ? "btn-success" : "btn-secondary");
+    revealBtn.textContent = card.revealed ? "✅ Ochilgan" : "👁️ Oshkor qilish";
+    revealBtn.addEventListener("click", function() {
+      gameState.cards[idx].revealed = !gameState.cards[idx].revealed;
+      renderCards();
+    });
+
+    const showBtn = document.createElement("button");
+    showBtn.type = "button";
+    showBtn.className = "btn btn-secondary btn-sm";
+    showBtn.textContent = "📺 Ko‘rsatish";
+    showBtn.addEventListener("click", function() {
+      gameState.cards[idx].revealed = true;
+      renderCards();
+      openShowBox(card.label, card.value);
+    });
+
+    const rerollBtn = document.createElement("button");
+    rerollBtn.type = "button";
+    if (canReroll) {
+      rerollBtn.className = "btn btn-sm";
+      rerollBtn.textContent = "↻ Almashtirish (1 marta)";
+      rerollBtn.addEventListener("click", function() {
+        rerollCard(idx);
+      });
+    } else {
+      rerollBtn.className = "btn btn-disabled btn-sm";
+      rerollBtn.disabled = true;
+      rerollBtn.textContent = "🔒 Qulflangan";
+    }
+
+    actionsDiv.appendChild(revealBtn);
+    actionsDiv.appendChild(showBtn);
+    actionsDiv.appendChild(rerollBtn);
+
+    div.appendChild(topDiv);
+    div.appendChild(valDiv);
+    div.appendChild(actionsDiv);
+    container.appendChild(div);
+  });
+}
+
+function rerollCard(idx) {
+  const card = gameState.cards[idx];
+  if (!gameState.activeRerollTarget || card.revealed) return;
+  if (gameState.activeRerollTarget !== "ANY" && gameState.activeRerollTarget !== card.key) return;
+
+  const rerollRng = mulberry32(hashString("REROLL_" + gameState.room + "_" + gameState.seat + "_" + card.key));
+  let nextVal = pick(rerollRng, card.pool);
+  if (nextVal === card.value) {
+    const alt = card.pool.filter(function(x) { return x !== card.value; });
+    nextVal = alt[0] || nextVal;
+  }
+  card.value = nextVal;
+  card.modified = true;
+  gameState.activeRerollTarget = null;
+  renderGame();
+}
+
+function openShowBox(catLabel, valText) {
+  const pLabel = gameState.seat + "-O‘YINCHI" + (gameState.name ? " (" + gameState.name.toUpperCase() + ")" : "");
+  document.getElementById("showPlayerLabel").textContent = pLabel;
+  document.getElementById("showCatLabel").textContent = catLabel;
+  document.getElementById("showValLabel").textContent = valText;
+  document.getElementById("showModal").classList.add("active");
+}
+
+function closeShowBox() {
+  document.getElementById("showModal").classList.remove("active");
+}
+
+function openRulesBox() {
+  document.getElementById("rulesModal").classList.add("active");
+}
+
+function closeRulesBox() {
+  document.getElementById("rulesModal").classList.remove("active");
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  document.getElementById("openRulesBtn").addEventListener("click", openRulesBox);
+  document.getElementById("closeRulesTopBtn").addEventListener("click", closeRulesBox);
+  document.getElementById("closeRulesBottomBtn").addEventListener("click", closeRulesBox);
+  document.getElementById("rulesModal").addEventListener("click", function(e) {
+    if (e.target === this) closeRulesBox();
+  });
+
+  document.getElementById("randomRoomBtn").addEventListener("click", randomRoom);
+  document.getElementById("startGameBtn").addEventListener("click", startGame);
+  document.getElementById("backLobbyBtn").addEventListener("click", backToLobby);
+  document.getElementById("privacyBtn").addEventListener("click", togglePrivacy);
+
+  document.getElementById("useSpecialBtn").addEventListener("click", function() {
+    if (!gameState || gameState.special.used) return;
+    gameState.special.used = true;
+    if (gameState.special.allowReroll) {
+      gameState.activeRerollTarget = gameState.special.allowReroll;
+    }
+    renderGame();
+  });
+
+  document.getElementById("showSpecialBtn").addEventListener("click", function() {
+    if (!gameState) return;
+    openShowBox("Maxsus harakat kartasi", gameState.special.text);
+  });
+
+  document.getElementById("closeShowBtn").addEventListener("click", closeShowBox);
+  document.getElementById("showModal").addEventListener("click", function(e) {
+    if (e.target === this) closeShowBox();
+  });
+});
+</script>
+</body>
+</html>
